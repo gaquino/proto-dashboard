@@ -1,7 +1,15 @@
-import { taxData } from '../../data/mockData';
+import { useState, useEffect } from 'react';
 import { Receipt, FileText } from 'lucide-react';
+import { api } from '../../api';
+import type { TaxItem } from '../../types';
 
 export default function FinanceTaxTab() {
+  const [taxData, setTaxData] = useState<TaxItem[]>([]);
+
+  useEffect(() => {
+    api<TaxItem[]>('/api/finance/tax').then(setTaxData);
+  }, []);
+
   const totalTax = taxData.reduce((sum, t) => sum + t.amount, 0);
 
   return (

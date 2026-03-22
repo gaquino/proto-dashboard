@@ -1,14 +1,28 @@
+import { useState, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { salesVelocityData, salesMixData, cashflowData, distributionData } from '../../data/mockData';
+import { api } from '../../api';
+import type { SalesVelocityPoint, SalesMixItem, CashflowRow } from '../../types';
 
 export default function OverviewTab() {
+  const [velocity, setVelocity] = useState<SalesVelocityPoint[]>([]);
+  const [mix, setMix] = useState<SalesMixItem[]>([]);
+  const [cashflow, setCashflow] = useState<CashflowRow[]>([]);
+  const [distribution, setDistribution] = useState<SalesMixItem[]>([]);
+
+  useEffect(() => {
+    api<SalesVelocityPoint[]>('/api/sales/velocity').then(setVelocity);
+    api<SalesMixItem[]>('/api/sales/mix').then(setMix);
+    api<CashflowRow[]>('/api/finance/cashflow').then(setCashflow);
+    api<SalesMixItem[]>('/api/sales/distribution').then(setDistribution);
+  }, []);
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Sales Velocity */}
       <div className="bg-white rounded-xl border border-gray-200 p-5">
-        <h3 className="text-sm font-semibold text-gray-900 mb-4">Sales Velocity (Mocked Trend)</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-4">Sales Velocity</h3>
         <ResponsiveContainer width="100%" height={240}>
-          <LineChart data={salesVelocityData}>
+          <LineChart data={velocity}>
             <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
             <XAxis dataKey="time" tick={{ fontSize: 11 }} stroke="#9CA3AF" />
             <YAxis tick={{ fontSize: 11 }} stroke="#9CA3AF" />
@@ -24,8 +38,8 @@ export default function OverviewTab() {
         <div className="flex items-center">
           <ResponsiveContainer width="50%" height={200}>
             <PieChart>
-              <Pie data={salesMixData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} dataKey="value">
-                {salesMixData.map((entry, i) => (
+              <Pie data={mix} cx="50%" cy="50%" innerRadius={50} outerRadius={80} dataKey="value">
+                {mix.map((entry, i) => (
                   <Cell key={i} fill={entry.color} />
                 ))}
               </Pie>
@@ -33,7 +47,7 @@ export default function OverviewTab() {
             </PieChart>
           </ResponsiveContainer>
           <div className="flex flex-col gap-2">
-            {salesMixData.map((item) => (
+            {mix.map((item) => (
               <div key={item.name} className="flex items-center gap-2 text-sm">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
                 <span className="text-gray-600">{item.name}</span>
@@ -48,7 +62,7 @@ export default function OverviewTab() {
       <div className="bg-white rounded-xl border border-gray-200 p-5">
         <h3 className="text-sm font-semibold text-gray-900 mb-4">Cashflow Analytics</h3>
         <div className="space-y-3">
-          {cashflowData.map((row) => (
+          {cashflow.map((row) => (
             <div key={row.label} className={`flex justify-between items-center py-2 ${row.type === 'net' ? 'border-t border-gray-200 pt-3 font-semibold' : ''}`}>
               <span className="text-sm text-gray-600">{row.label}</span>
               <span className={`text-sm font-medium ${
@@ -67,8 +81,8 @@ export default function OverviewTab() {
         <div className="flex items-center">
           <ResponsiveContainer width="50%" height={200}>
             <PieChart>
-              <Pie data={distributionData} cx="50%" cy="50%" outerRadius={80} dataKey="value">
-                {distributionData.map((entry, i) => (
+              <Pie data={distribution} cx="50%" cy="50%" outerRadius={80} dataKey="value">
+                {distribution.map((entry, i) => (
                   <Cell key={i} fill={entry.color} />
                 ))}
               </Pie>
@@ -76,7 +90,7 @@ export default function OverviewTab() {
             </PieChart>
           </ResponsiveContainer>
           <div className="flex flex-col gap-3">
-            {distributionData.map((item) => (
+            {distribution.map((item) => (
               <div key={item.name} className="flex items-center gap-2 text-sm">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
                 <span className="text-gray-600">{item.name}</span>

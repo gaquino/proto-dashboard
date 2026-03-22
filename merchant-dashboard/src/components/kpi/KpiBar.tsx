@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, horizontalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { useDashboardStore } from '../../store/dashboardStore';
@@ -7,6 +8,9 @@ export default function KpiBar() {
   const topCards = useDashboardStore((s) => s.topCards);
   const removeCard = useDashboardStore((s) => s.removeCard);
   const reorderCards = useDashboardStore((s) => s.reorderCards);
+  const fetchKpis = useDashboardStore((s) => s.fetchKpis);
+
+  useEffect(() => { fetchKpis(); }, [fetchKpis]);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 

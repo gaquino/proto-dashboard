@@ -1,7 +1,17 @@
+import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { topItemsData, revenueClassData } from '../../data/mockData';
+import { api } from '../../api';
+import type { TopItem, SalesMixItem } from '../../types';
 
 export default function ItemSalesTab() {
+  const [topItems, setTopItems] = useState<TopItem[]>([]);
+  const [revenueClass, setRevenueClass] = useState<SalesMixItem[]>([]);
+
+  useEffect(() => {
+    api<TopItem[]>('/api/items/top').then(setTopItems);
+    api<SalesMixItem[]>('/api/items/revenue-class').then(setRevenueClass);
+  }, []);
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -9,7 +19,7 @@ export default function ItemSalesTab() {
         <div className="bg-white rounded-xl border border-gray-200 p-5">
           <h3 className="text-sm font-semibold text-gray-900 mb-4">Top Items by Revenue</h3>
           <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={topItemsData} layout="vertical" margin={{ left: 80 }}>
+            <BarChart data={topItems} layout="vertical" margin={{ left: 80 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
               <XAxis type="number" tick={{ fontSize: 11 }} stroke="#9CA3AF" />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} stroke="#9CA3AF" width={75} />
@@ -25,8 +35,8 @@ export default function ItemSalesTab() {
           <div className="flex items-center">
             <ResponsiveContainer width="55%" height={240}>
               <PieChart>
-                <Pie data={revenueClassData} cx="50%" cy="50%" outerRadius={90} dataKey="value">
-                  {revenueClassData.map((entry, i) => (
+                <Pie data={revenueClass} cx="50%" cy="50%" outerRadius={90} dataKey="value">
+                  {revenueClass.map((entry, i) => (
                     <Cell key={i} fill={entry.color} />
                   ))}
                 </Pie>
@@ -34,7 +44,7 @@ export default function ItemSalesTab() {
               </PieChart>
             </ResponsiveContainer>
             <div className="flex flex-col gap-3">
-              {revenueClassData.map((item) => (
+              {revenueClass.map((item) => (
                 <div key={item.name} className="flex items-center gap-2 text-sm">
                   <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
                   <span className="text-gray-600">{item.name}</span>
@@ -59,7 +69,7 @@ export default function ItemSalesTab() {
               </tr>
             </thead>
             <tbody>
-              {topItemsData.map((item) => (
+              {topItems.map((item) => (
                 <tr key={item.name} className="border-b border-gray-100">
                   <td className="py-2.5 px-3 text-gray-900">{item.name}</td>
                   <td className="py-2.5 px-3 text-right text-gray-600">{item.quantity}</td>

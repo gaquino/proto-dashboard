@@ -11,6 +11,7 @@ export const kpiMetrics: KpiMetric[] = [
 ];
 
 export const tabs: Tab[] = [
+  { id: 'tasks', label: 'Tasks' },
   { id: 'overview', label: 'Overview' },
   { id: 'item-sales', label: 'Item Sales' },
   { id: 'operations', label: 'Operations' },

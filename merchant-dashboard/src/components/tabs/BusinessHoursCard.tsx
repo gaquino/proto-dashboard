@@ -1,27 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Clock, Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
-
-interface TimeSlot {
-  from: string;
-  to: string;
-}
-
-interface DaySchedule {
-  day: string;
-  short: string;
-  isOpen: boolean;
-  slots: TimeSlot[];
-}
-
-const initialSchedule: DaySchedule[] = [
-  { day: 'Monday', short: 'Mon', isOpen: true, slots: [{ from: '9:00 AM', to: '10:00 PM' }] },
-  { day: 'Tuesday', short: 'Tue', isOpen: true, slots: [{ from: '9:00 AM', to: '10:00 PM' }] },
-  { day: 'Wednesday', short: 'Wed', isOpen: true, slots: [{ from: '9:00 AM', to: '10:00 PM' }] },
-  { day: 'Thursday', short: 'Thu', isOpen: true, slots: [{ from: '9:00 AM', to: '10:00 PM' }] },
-  { day: 'Friday', short: 'Fri', isOpen: true, slots: [{ from: '9:00 AM', to: '12:00 AM' }] },
-  { day: 'Saturday', short: 'Sat', isOpen: true, slots: [{ from: '11:00 AM', to: '12:00 AM' }] },
-  { day: 'Sunday', short: 'Sun', isOpen: true, slots: [{ from: '11:00 AM', to: '10:00 PM' }] },
-];
+import { api } from '../../api';
+import type { DaySchedule } from '../../types';
 
 const timeOptions = [
   '6:00 AM', '6:30 AM', '7:00 AM', '7:30 AM', '8:00 AM', '8:30 AM',
@@ -40,18 +20,28 @@ const dayIndexMap: Record<string, number> = {
 };
 
 export default function BusinessHoursCard() {
-  const [schedule, setSchedule] = useState(initialSchedule);
+  const [schedule, setSchedule] = useState<DaySchedule[]>([]);
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
 
+  useEffect(() => {
+    api<DaySchedule[]>('/api/business-hours').then(setSchedule);
+  }, []);
+
+  const persist = (next: DaySchedule[]) => {
+    setSchedule(next);
+    api('/api/business-hours', {
+      method: 'PUT',
+      body: JSON.stringify({ schedule: next }),
+    });
+  };
+
   const toggleOpen = (day: string) => {
-    setSchedule((prev) =>
-      prev.map((d) => d.day === day ? { ...d, isOpen: !d.isOpen } : d)
-    );
+    persist(schedule.map((d) => d.day === day ? { ...d, isOpen: !d.isOpen } : d));
   };
 
   const updateSlot = (day: string, slotIndex: number, field: 'from' | 'to', value: string) => {
-    setSchedule((prev) =>
-      prev.map((d) =>
+    persist(
+      schedule.map((d) =>
         d.day === day
           ? { ...d, slots: d.slots.map((s, i) => i === slotIndex ? { ...s, [field]: value } : s) }
           : d
@@ -60,8 +50,8 @@ export default function BusinessHoursCard() {
   };
 
   const addSlot = (day: string) => {
-    setSchedule((prev) =>
-      prev.map((d) =>
+    persist(
+      schedule.map((d) =>
         d.day === day
           ? { ...d, slots: [...d.slots, { from: '12:00 PM', to: '5:00 PM' }] }
           : d
@@ -70,8 +60,8 @@ export default function BusinessHoursCard() {
   };
 
   const removeSlot = (day: string, slotIndex: number) => {
-    setSchedule((prev) =>
-      prev.map((d) =>
+    persist(
+      schedule.map((d) =>
         d.day === day
           ? { ...d, slots: d.slots.filter((_, i) => i !== slotIndex) }
           : d

@@ -1,12 +1,6 @@
 import { create } from 'zustand';
-import type { TabId, PinnedChart, ChatMessage, DashboardCard } from '../types';
-import { kpiMetrics, mockAiResponses } from '../data/mockData';
-
-const initialCards: DashboardCard[] = kpiMetrics.map((kpi, i) => ({
-  id: `kpi-${i}`,
-  kind: 'kpi' as const,
-  kpi,
-}));
+import type { TabId, PinnedChart, ChatMessage, DashboardCard, KpiMetric, ChatResponseData } from '../types';
+import { api } from '../api';
 
 interface DashboardState {
   activeTab: TabId;
@@ -16,37 +10,31 @@ interface DashboardState {
   addPinnedChart: (chart: PinnedChart) => void;
   removeCard: (id: string) => void;
   reorderCards: (cards: DashboardCard[]) => void;
+  fetchKpis: () => void;
 
   chatMessages: ChatMessage[];
   addUserMessage: (content: string) => void;
   isChatLoading: boolean;
 }
 
-function getAiResponse(input: string) {
-  const lower = input.toLowerCase();
-  if (lower.includes('sales') || lower.includes('revenue') || lower.includes('trend') || lower.includes('today')) {
-    return mockAiResponses.sales;
-  }
-  if (lower.includes('item') || lower.includes('top') || lower.includes('selling') || lower.includes('best')) {
-    return mockAiResponses.items;
-  }
-  if (lower.includes('tax') || lower.includes('liability')) {
-    return mockAiResponses.tax;
-  }
-  if (lower.includes('category') || lower.includes('mix') || lower.includes('breakdown')) {
-    return mockAiResponses.category;
-  }
-  if (lower.includes('delivery') || lower.includes('dine') || lower.includes('pick up') || lower.includes('channel')) {
-    return mockAiResponses.delivery;
-  }
-  return mockAiResponses.default;
-}
-
 export const useDashboardStore = create<DashboardState>((set) => ({
-  activeTab: 'overview',
+  activeTab: 'tasks',
   setActiveTab: (tab) => set({ activeTab: tab }),
 
-  topCards: initialCards,
+  topCards: [],
+  fetchKpis: () => {
+    api<KpiMetric[]>('/api/kpis').then((metrics) => {
+      const cards: DashboardCard[] = metrics.map((kpi, i) => ({
+        id: `kpi-${i}`,
+        kind: 'kpi' as const,
+        kpi,
+      }));
+      set((state) => {
+        const nonKpi = state.topCards.filter((c) => c.kind !== 'kpi');
+        return { topCards: [...cards, ...nonKpi] };
+      });
+    });
+  },
   addPinnedChart: (chart) =>
     set((state) => {
       if (state.topCards.some((c) => c.id === chart.id)) return state;
@@ -84,20 +72,15 @@ export const useDashboardStore = create<DashboardState>((set) => ({
       isChatLoading: true,
     }));
 
-    setTimeout(() => {
-      const response = getAiResponse(content);
+    api<ChatResponseData>('/api/chat', {
+      method: 'POST',
+      body: JSON.stringify({ message: content }),
+    }).then((response) => {
       const aiMsg: ChatMessage = {
         id: `ai-${Date.now()}`,
         role: 'ai',
         content: response.text,
-        chart: response.chartType && response.chartData
-          ? {
-              id: `chart-${Date.now()}`,
-              title: response.chartTitle || 'Chart',
-              type: response.chartType,
-              data: response.chartData,
-            }
-          : undefined,
+        chart: response.chart ?? undefined,
       };
 
       set((state) => ({
@@ -106,6 +89,17 @@ export const useDashboardStore = create<DashboardState>((set) => ({
           .concat(aiMsg),
         isChatLoading: false,
       }));
-    }, 1500);
+    }).catch(() => {
+      set((state) => ({
+        chatMessages: state.chatMessages
+          .filter((m) => !m.isLoading)
+          .concat({
+            id: `ai-${Date.now()}`,
+            role: 'ai',
+            content: 'Sorry, something went wrong. Please try again.',
+          }),
+        isChatLoading: false,
+      }));
+    });
   },
 }));

@@ -2,6 +2,7 @@ import { useDashboardStore } from './store/dashboardStore';
 import Header from './components/layout/Header';
 import KpiBar from './components/kpi/KpiBar';
 import TabBar from './components/tabs/TabBar';
+import TasksTab from './components/tabs/TasksTab';
 import OverviewTab from './components/tabs/OverviewTab';
 import ItemSalesTab from './components/tabs/ItemSalesTab';
 import OperationsTab from './components/tabs/OperationsTab';
@@ -13,6 +14,7 @@ function App() {
 
   const renderTab = () => {
     switch (activeTab) {
+      case 'tasks': return <TasksTab />;
       case 'overview': return <OverviewTab />;
       case 'item-sales': return <ItemSalesTab />;
       case 'operations': return <OperationsTab />;

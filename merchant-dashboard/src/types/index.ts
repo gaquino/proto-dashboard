@@ -5,7 +5,7 @@ export interface KpiMetric {
   changeType?: 'positive' | 'negative' | 'neutral';
 }
 
-export type TabId = 'overview' | 'item-sales' | 'operations' | 'finance-tax' | 'ai-assistant';
+export type TabId = 'tasks' | 'overview' | 'item-sales' | 'operations' | 'finance-tax' | 'ai-assistant';
 
 export interface Tab {
   id: TabId;
@@ -58,4 +58,28 @@ export interface TaxItem {
   name: string;
   amount: number;
   percentage: number;
+}
+
+export interface OperationsMetric {
+  label: string;
+  value: string;
+  change: string;
+  positive: boolean;
+}
+
+export interface TimeSlot {
+  from: string;
+  to: string;
+}
+
+export interface DaySchedule {
+  day: string;
+  short: string;
+  isOpen: boolean;
+  slots: TimeSlot[];
+}
+
+export interface ChatResponseData {
+  text: string;
+  chart?: PinnedChart;
 }
