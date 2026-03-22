@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useDashboardStore } from '../../store/dashboardStore';
 import {
   User,
   Landmark,
@@ -77,6 +78,9 @@ export default function TasksTab() {
 
   const totalDone  = tasks.filter((t) => t.status === 'completed').length;
   const totalCount = tasks.length;
+
+  const setSetupComplete = useDashboardStore((s) => s.setSetupComplete);
+  useEffect(() => { setSetupComplete(allSetupDone); }, [allSetupDone, setSetupComplete]);
 
   const progress      = setupTotal > 0 ? (setupDone / setupTotal) * 100 : 0;
   const circumference = 2 * Math.PI * 30;

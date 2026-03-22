@@ -6,6 +6,9 @@ interface DashboardState {
   activeTab: TabId;
   setActiveTab: (tab: TabId) => void;
 
+  setupComplete: boolean;
+  setSetupComplete: (done: boolean) => void;
+
   topCards: DashboardCard[];
   addPinnedChart: (chart: PinnedChart) => void;
   removeCard: (id: string) => void;
@@ -20,6 +23,9 @@ interface DashboardState {
 export const useDashboardStore = create<DashboardState>((set) => ({
   activeTab: 'tasks',
   setActiveTab: (tab) => set({ activeTab: tab }),
+
+  setupComplete: false,
+  setSetupComplete: (done) => set({ setupComplete: done }),
 
   topCards: [],
   fetchKpis: () => {
