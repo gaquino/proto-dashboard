@@ -35,7 +35,7 @@ export default function ChatChartCard({ chart }: Props) {
               <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
               <XAxis type="number" tick={{ fontSize: 10 }} stroke="#9CA3AF" />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} stroke="#9CA3AF" width={55} />
-              <Tooltip formatter={(value: number) => `$${value.toFixed(2)}`} />
+              <Tooltip formatter={(value) => `$${Number(value).toFixed(2)}`} />
               <Bar dataKey="revenue" fill="#10B981" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>

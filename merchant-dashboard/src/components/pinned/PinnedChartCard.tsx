@@ -37,7 +37,7 @@ export default function PinnedChartCard({ chart, onRemove }: Props) {
             <BarChart data={chart.data} layout="vertical" margin={{ left: 50 }}>
               <XAxis type="number" hide />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 9 }} width={45} hide />
-              <Tooltip formatter={(value: number) => `$${value.toFixed(2)}`} />
+              <Tooltip formatter={(value) => `$${Number(value).toFixed(2)}`} />
               <Bar dataKey="revenue" fill="#10B981" radius={[0, 3, 3, 0]} />
             </BarChart>
           </ResponsiveContainer>
