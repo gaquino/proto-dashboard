@@ -27,7 +27,7 @@ export default function KpiCard({ label, value, change, changeType }: KpiMetric)
   const sparkColor = changeType === 'negative' ? '#EF4444' : '#10B981';
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-3 min-w-[220px] w-[220px] flex-shrink-0 relative">
+    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 min-w-[220px] w-[220px] flex-shrink-0 relative">
       <div className="flex items-center gap-2 mb-1">
         <div className={`p-1.5 rounded-lg ${changeType === 'negative' ? 'bg-red-50' : 'bg-emerald-50'}`}>
           <Icon size={14} className={changeType === 'negative' ? 'text-red-500' : 'text-emerald-600'} />

@@ -1,7 +1,7 @@
 export default function Header() {
   return (
-    <header className="bg-white border-b border-gray-200 px-6 py-4">
-      <h1 className="text-xl font-semibold text-gray-900">Insights</h1>
+    <header className="bg-gray-900 px-6 py-4 border-b-2 border-primary/20">
+      <h1 className="text-xl font-display font-semibold text-gray-50 tracking-tight">Insights</h1>
     </header>
   );
 }

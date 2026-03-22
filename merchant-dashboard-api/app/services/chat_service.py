@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -6,6 +7,8 @@ from app.models.chat import ChatResponse, ChartPayload
 
 
 async def get_chat_response(message: str, db: AsyncIOMotorDatabase) -> ChatResponse:
+    # add delay to simulate processing time
+    await asyncio.sleep(3)
     lower = message.lower()
 
     if any(kw in lower for kw in ("sales", "revenue", "trend", "today")):

@@ -151,7 +151,7 @@ export default function TopCard({ card, onRemove }: Props) {
       style={style}
       {...attributes}
       {...listeners}
-      className="bg-white rounded-xl border border-gray-200 p-3 min-w-[220px] w-[220px] flex-shrink-0 cursor-grab active:cursor-grabbing relative group"
+      className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 min-w-[220px] w-[220px] flex-shrink-0 cursor-grab active:cursor-grabbing relative group"
     >
       <button
         onClick={(e) => { e.stopPropagation(); onRemove(card.id); }}

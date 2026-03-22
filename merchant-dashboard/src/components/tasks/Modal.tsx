@@ -7,9 +7,10 @@ interface ModalProps {
   title?: string;
   children: ReactNode;
   wide?: boolean;
+  extraWide?: boolean;
 }
 
-export default function Modal({ isOpen, onClose, title, children, wide }: ModalProps) {
+export default function Modal({ isOpen, onClose, title, children, wide, extraWide }: ModalProps) {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -19,6 +20,8 @@ export default function Modal({ isOpen, onClose, title, children, wide }: ModalP
 
   if (!isOpen) return null;
 
+  const sizeClass = extraWide ? 'max-w-5xl' : wide ? 'max-w-3xl' : 'max-w-lg';
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -26,7 +29,7 @@ export default function Modal({ isOpen, onClose, title, children, wide }: ModalP
     >
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
       <div
-        className={`relative bg-white rounded-2xl shadow-2xl ${wide ? 'max-w-3xl' : 'max-w-lg'} w-full max-h-[85vh] flex flex-col`}
+        className={`relative bg-white rounded-2xl shadow-2xl ${sizeClass} w-full max-h-[85vh] flex flex-col transition-all duration-300`}
         style={{ animation: 'modal-content-in 0.3s ease-out' }}
       >
         {title && (

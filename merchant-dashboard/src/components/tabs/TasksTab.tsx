@@ -9,11 +9,13 @@ import {
   Package,
   Calculator,
   Heart,
-  ChevronRight,
   CheckCircle2,
   type LucideIcon,
 } from 'lucide-react';
+import ProfileModal from '../tasks/ProfileModal';
 import PlanWizardModal from '../tasks/PlanWizardModal';
+import BankModal from '../tasks/BankModal';
+import TermsModal from '../tasks/TermsModal';
 import InventoryModal from '../tasks/InventoryModal';
 
 /* ------------------------------------------------------------------ */
@@ -21,16 +23,17 @@ import InventoryModal from '../tasks/InventoryModal';
 /* ------------------------------------------------------------------ */
 
 type TaskStatus = 'pending' | 'completed' | 'skipped';
-type TaskType = 'acknowledge' | 'multi-step' | 'form';
 
 interface Task {
   id: string;
   title: string;
   description: string;
   category: 'setup' | 'growth';
-  type: TaskType;
   status: TaskStatus;
   icon: LucideIcon;
+  effort: string;
+  actionLabel: string;
+  hasModal: boolean;
 }
 
 /* ------------------------------------------------------------------ */
@@ -38,17 +41,17 @@ interface Task {
 /* ------------------------------------------------------------------ */
 
 const initialTasks: Task[] = [
-  // Mandatory setup
-  { id: 'profile',  title: 'Complete Your Profile',      description: 'Add your business name, address, and contact details',     category: 'setup',  type: 'acknowledge', status: 'pending', icon: User },
-  { id: 'bank',     title: 'Verify Bank Account',        description: 'Confirm your bank account for deposit payouts',            category: 'setup',  type: 'acknowledge', status: 'pending', icon: Landmark },
-  { id: 'plan',     title: 'Plan Recommendation',        description: 'Answer a few questions to find your ideal plan',           category: 'setup',  type: 'multi-step',  status: 'pending', icon: Sparkles },
-  { id: 'terms',    title: 'Accept Terms of Service',    description: 'Review and accept the payment processing agreement',       category: 'setup',  type: 'acknowledge', status: 'pending', icon: FileCheck },
+  // Mandatory setup — all open modals
+  { id: 'profile', title: 'Complete Your Profile',   description: 'Business name, email, phone, and address',            category: 'setup',  status: 'pending', icon: User,      effort: '3 sections',      actionLabel: 'Set up',    hasModal: true },
+  { id: 'bank',    title: 'Verify Bank Account',     description: 'Confirm your account for deposit payouts',            category: 'setup',  status: 'pending', icon: Landmark,  effort: 'Quick verify',    actionLabel: 'Verify',    hasModal: true },
+  { id: 'plan',    title: 'Plan Recommendation',     description: 'Pick features, get the right plan instantly',         category: 'setup',  status: 'pending', icon: Sparkles,  effort: 'Select features', actionLabel: 'Choose',    hasModal: true },
+  { id: 'terms',   title: 'Accept Terms of Service', description: 'Review and accept the processing agreement',         category: 'setup',  status: 'pending', icon: FileCheck, effort: 'Review & accept', actionLabel: 'Review',    hasModal: true },
   // Optional growth
-  { id: 'employees', title: 'Add Your Team',             description: 'Set up employee accounts and permissions',                 category: 'growth', type: 'acknowledge', status: 'pending', icon: Users },
-  { id: 'online',    title: 'Setup Online Ordering',     description: 'Enable customers to order from your website',              category: 'growth', type: 'acknowledge', status: 'pending', icon: Globe },
-  { id: 'inventory', title: 'Build Your Inventory',      description: 'Add products and manage stock levels',                     category: 'growth', type: 'form',        status: 'pending', icon: Package },
-  { id: 'tax',       title: 'Configure Tax Rates',       description: 'Set up tax collection for your region',                    category: 'growth', type: 'acknowledge', status: 'pending', icon: Calculator },
-  { id: 'loyalty',   title: 'Create Loyalty Program',    description: 'Reward returning customers with points and discounts',     category: 'growth', type: 'acknowledge', status: 'pending', icon: Heart },
+  { id: 'employees', title: 'Add Your Team',           description: 'Set up employee accounts and permissions',          category: 'growth', status: 'pending', icon: Users,      effort: 'Quick action', actionLabel: 'Set up',    hasModal: false },
+  { id: 'online',    title: 'Setup Online Ordering',   description: 'Enable customers to order from your website',       category: 'growth', status: 'pending', icon: Globe,      effort: 'Quick action', actionLabel: 'Enable',    hasModal: false },
+  { id: 'inventory', title: 'Build Your Inventory',    description: 'Add products and manage stock levels',              category: 'growth', status: 'pending', icon: Package,    effort: 'Add items',    actionLabel: 'Add',       hasModal: true },
+  { id: 'tax',       title: 'Configure Tax Rates',     description: 'Set up tax collection for your region',             category: 'growth', status: 'pending', icon: Calculator,  effort: 'Quick action', actionLabel: 'Configure', hasModal: false },
+  { id: 'loyalty',   title: 'Create Loyalty Program',  description: 'Reward returning customers with points',            category: 'growth', status: 'pending', icon: Heart,      effort: 'Quick action', actionLabel: 'Create',    hasModal: false },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -57,31 +60,42 @@ const initialTasks: Task[] = [
 
 export default function TasksTab() {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
-  const [planOpen, setPlanOpen] = useState(false);
+
+  // Modal state
+  const [profileOpen, setProfileOpen]     = useState(false);
+  const [bankOpen, setBankOpen]           = useState(false);
+  const [planOpen, setPlanOpen]           = useState(false);
+  const [termsOpen, setTermsOpen]         = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
 
   const setupTasks  = tasks.filter((t) => t.category === 'setup');
   const growthTasks = tasks.filter((t) => t.category === 'growth');
 
-  const setupDone  = setupTasks.filter((t) => t.status === 'completed').length;
-  const setupTotal = setupTasks.length;
+  const setupDone    = setupTasks.filter((t) => t.status === 'completed').length;
+  const setupTotal   = setupTasks.length;
   const allSetupDone = setupDone === setupTotal;
 
   const totalDone  = tasks.filter((t) => t.status === 'completed').length;
   const totalCount = tasks.length;
 
   const progress      = setupTotal > 0 ? (setupDone / setupTotal) * 100 : 0;
-  const circumference = 2 * Math.PI * 34; // r = 34
+  const circumference = 2 * Math.PI * 30;
 
-  /* Handlers */
   const update = (id: string, status: TaskStatus) =>
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
 
+  const complete = (id: string) => update(id, 'completed');
+
   const handleClick = (task: Task) => {
     if (task.status === 'completed') return;
-    if (task.id === 'plan')      return setPlanOpen(true);
-    if (task.id === 'inventory') return setInventoryOpen(true);
-    update(task.id, 'completed');
+    switch (task.id) {
+      case 'profile':   return setProfileOpen(true);
+      case 'bank':      return setBankOpen(true);
+      case 'plan':      return setPlanOpen(true);
+      case 'terms':     return setTermsOpen(true);
+      case 'inventory': return setInventoryOpen(true);
+      default:          return complete(task.id);
+    }
   };
 
   const handleSkip = (e: React.MouseEvent, id: string) => {
@@ -90,49 +104,48 @@ export default function TasksTab() {
   };
 
   return (
-    <div className="space-y-8 max-w-3xl mx-auto">
+    <div className="space-y-8">
 
       {/* ---- Progress header ---- */}
-      <div className="flex items-center gap-6 bg-white rounded-2xl border border-gray-200 p-6">
+      <div className="flex items-center gap-5 bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
         <div className="relative flex-shrink-0">
-          <svg width="80" height="80" viewBox="0 0 80 80">
-            <circle cx="40" cy="40" r="34" fill="none" stroke="#F3F4F6" strokeWidth="6" />
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#E7E5E4" strokeWidth="5" />
             <circle
-              cx="40" cy="40" r="34" fill="none"
+              cx="36" cy="36" r="30" fill="none"
               stroke={allSetupDone ? '#059669' : '#D97706'}
-              strokeWidth="6"
+              strokeWidth="5"
               strokeDasharray={circumference}
               strokeDashoffset={circumference - (progress / 100) * circumference}
               strokeLinecap="round"
-              transform="rotate(-90 40 40)"
+              transform="rotate(-90 36 36)"
               className="transition-all duration-700 ease-out"
             />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
             {allSetupDone ? (
-              <CheckCircle2 size={24} className="text-emerald-600 animate-check-pop" />
+              <CheckCircle2 size={22} className="text-emerald-600 animate-check-pop" />
             ) : (
-              <span className="text-lg font-bold text-gray-900">{setupDone}/{setupTotal}</span>
+              <span className="text-base font-bold text-gray-900">{setupDone}/{setupTotal}</span>
             )}
           </div>
         </div>
-
         <div>
-          <h2 className="text-xl font-display font-bold text-gray-900">
+          <h2 className="text-lg font-display font-bold text-gray-900">
             {allSetupDone ? 'Ready to accept payments!' : 'Get started with payments'}
           </h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-500 mt-0.5">
             {allSetupDone
               ? 'All setup tasks are complete. You can now process transactions.'
               : `Complete ${setupTotal - setupDone} more setup task${setupTotal - setupDone !== 1 ? 's' : ''} to start accepting payments.`}
           </p>
-          <p className="text-xs text-gray-400 mt-2">
+          <p className="text-xs text-gray-400 mt-1.5">
             {totalDone} of {totalCount} total tasks completed
           </p>
         </div>
       </div>
 
-      {/* ---- Mandatory section ---- */}
+      {/* ---- Required setup cards ---- */}
       <section>
         <div
           className={`rounded-2xl p-5 transition-colors duration-500 ${
@@ -141,14 +154,19 @@ export default function TasksTab() {
               : 'bg-amber-50/60 border border-amber-200/60'
           }`}
         >
-          <h3
-            className={`text-xs font-bold uppercase tracking-wider mb-4 ${
-              allSetupDone ? 'text-emerald-700' : 'text-amber-700'
-            }`}
-          >
-            {allSetupDone ? '\u2713 Setup Complete' : 'Required Setup'}
-          </h3>
-          <div className="space-y-3">
+          <div className="flex items-center justify-between mb-4">
+            <h3
+              className={`text-xs font-bold uppercase tracking-wider ${
+                allSetupDone ? 'text-emerald-700' : 'text-amber-700'
+              }`}
+            >
+              {allSetupDone ? '\u2713 Setup Complete' : 'Required Setup'}
+            </h3>
+            <span className="text-xs text-gray-400">
+              {setupDone} of {setupTotal} completed
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {setupTasks.map((task, i) => (
               <TaskCard
                 key={task.id}
@@ -163,12 +181,12 @@ export default function TasksTab() {
         </div>
       </section>
 
-      {/* ---- Growth section ---- */}
+      {/* ---- Growth cards ---- */}
       <section>
         <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-4 px-1">
           Grow Your Business
         </h3>
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {growthTasks.map((task, i) => (
             <TaskCard
               key={task.id}
@@ -182,15 +200,30 @@ export default function TasksTab() {
       </section>
 
       {/* ---- Modals ---- */}
+      <ProfileModal
+        isOpen={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        onComplete={() => { complete('profile'); setProfileOpen(false); }}
+      />
+      <BankModal
+        isOpen={bankOpen}
+        onClose={() => setBankOpen(false)}
+        onComplete={() => { complete('bank'); setBankOpen(false); }}
+      />
       <PlanWizardModal
         isOpen={planOpen}
         onClose={() => setPlanOpen(false)}
-        onComplete={() => { update('plan', 'completed'); setPlanOpen(false); }}
+        onComplete={() => { complete('plan'); setPlanOpen(false); }}
+      />
+      <TermsModal
+        isOpen={termsOpen}
+        onClose={() => setTermsOpen(false)}
+        onComplete={() => { complete('terms'); setTermsOpen(false); }}
       />
       <InventoryModal
         isOpen={inventoryOpen}
         onClose={() => setInventoryOpen(false)}
-        onComplete={() => { update('inventory', 'completed'); setInventoryOpen(false); }}
+        onComplete={() => { complete('inventory'); setInventoryOpen(false); }}
       />
     </div>
   );
@@ -215,76 +248,82 @@ function TaskCard({ task, index, mandatory, onClick, onSkip }: TaskCardProps) {
 
   return (
     <div
-      onClick={done ? undefined : onClick}
-      style={{ animation: `task-slide-up 0.4s ease-out ${index * 0.07}s both` }}
+      style={{ animation: `task-slide-up 0.4s ease-out ${index * 0.06}s both` }}
       className={[
-        'group flex items-center gap-4 p-4 rounded-xl border transition-all',
+        'group flex flex-col rounded-xl border p-4 transition-all duration-200',
         done
-          ? 'bg-gray-50 border-gray-200 opacity-60 cursor-default'
+          ? 'bg-gray-50 border-gray-200 cursor-default'
           : skipped
-            ? 'bg-white border-dashed border-gray-300 cursor-pointer hover:border-amber-300'
+            ? 'bg-white border-dashed border-gray-300 cursor-pointer hover:border-amber-300 hover:shadow-sm'
             : mandatory
-              ? 'bg-white border-amber-200/80 cursor-pointer hover:shadow-md hover:border-amber-300'
-              : 'bg-white border-gray-200 cursor-pointer hover:shadow-md hover:border-emerald-300',
+              ? 'bg-white border-amber-200/80 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-0.5'
+              : 'bg-white border-gray-200 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-0.5',
       ].join(' ')}
+      onClick={done ? undefined : onClick}
     >
-      {/* Icon */}
-      <div
-        className={[
-          'flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-colors',
-          done
-            ? 'bg-gray-100'
-            : mandatory
-              ? 'bg-amber-100'
-              : 'bg-emerald-100',
-        ].join(' ')}
-      >
-        <Icon
-          size={18}
+      {/* Header: icon + status */}
+      <div className="flex items-start justify-between mb-3">
+        <div
           className={[
-            done ? 'text-gray-400' : mandatory ? 'text-amber-600' : 'text-emerald-600',
-            done ? 'animate-check-pop' : '',
+            'w-10 h-10 rounded-xl flex items-center justify-center',
+            done ? 'bg-gray-100' : mandatory ? 'bg-amber-100' : 'bg-emerald-50',
           ].join(' ')}
-        />
-      </div>
-
-      {/* Text */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <p className={`text-sm font-semibold ${done ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
-            {task.title}
-          </p>
-          {skipped && (
-            <span className="px-2 py-0.5 bg-amber-100 text-amber-600 text-[10px] font-bold rounded-full uppercase">
-              Skipped
-            </span>
-          )}
-          {done && (
-            <span className="px-2 py-0.5 bg-emerald-100 text-emerald-600 text-[10px] font-bold rounded-full uppercase">
-              Done
-            </span>
-          )}
-        </div>
-        <p className={`text-xs mt-0.5 ${done ? 'text-gray-300' : 'text-gray-500'}`}>
-          {task.description}
-        </p>
-      </div>
-
-      {/* Actions */}
-      {!done && (
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {!skipped && task.type === 'acknowledge' && (
-            <button
-              onClick={onSkip}
-              className="px-3 py-1.5 text-xs text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
-            >
-              Skip
-            </button>
-          )}
-          <ChevronRight
-            size={16}
-            className="text-gray-400 group-hover:text-gray-600 transition-colors"
+        >
+          <Icon
+            size={20}
+            className={[
+              done ? 'text-gray-400' : mandatory ? 'text-amber-600' : 'text-emerald-600',
+              done ? 'animate-check-pop' : '',
+            ].join(' ')}
           />
+        </div>
+        {done && (
+          <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded-full uppercase">
+            Done
+          </span>
+        )}
+        {skipped && (
+          <span className="px-2 py-0.5 bg-amber-100 text-amber-600 text-[10px] font-bold rounded-full uppercase">
+            Skipped
+          </span>
+        )}
+      </div>
+
+      {/* Body */}
+      <h4 className={`text-sm font-semibold leading-snug ${done ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
+        {task.title}
+      </h4>
+      <p className={`text-xs mt-1 leading-relaxed flex-1 ${done ? 'text-gray-300' : 'text-gray-500'}`}>
+        {task.description}
+      </p>
+
+      {/* Footer */}
+      {done ? (
+        <p className="text-[11px] text-gray-400 mt-3">Completed</p>
+      ) : (
+        <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+          <span className="text-[11px] text-gray-400">{task.effort}</span>
+          <div className="flex items-center gap-1.5">
+            {!skipped && !task.hasModal && (
+              <button
+                onClick={onSkip}
+                className="px-2.5 py-1 text-[11px] text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
+              >
+                Skip
+              </button>
+            )}
+            <button
+              onClick={(e) => { e.stopPropagation(); onClick(); }}
+              className={[
+                'px-3 py-1 text-[11px] font-semibold rounded-md transition-colors',
+                mandatory
+                  ? 'bg-amber-500 text-white hover:bg-amber-600'
+                  : 'bg-gray-900 text-white hover:bg-gray-800',
+              ].join(' ')}
+            >
+              {skipped ? 'Resume' : task.actionLabel}
+            </button>
+          </div>
         </div>
       )}
     </div>
