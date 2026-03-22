@@ -9,7 +9,7 @@ interface ProfileModalProps {
 }
 
 const inputClass =
-  'w-full mt-1.5 px-3.5 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition-colors placeholder:text-gray-300';
+  'w-full mt-1.5 px-3.5 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 transition-colors placeholder:text-gray-300';
 
 export default function ProfileModal({ isOpen, onClose, onComplete }: ProfileModalProps) {
   const [form, setForm] = useState({
@@ -37,8 +37,8 @@ export default function ProfileModal({ isOpen, onClose, onComplete }: ProfileMod
         {/* ---- Business details ---- */}
         <section>
           <div className="flex items-center gap-2 mb-3">
-            <div className="p-1.5 rounded-lg bg-amber-100">
-              <Building2 size={14} className="text-amber-600" />
+            <div className="p-1.5 rounded-lg bg-emerald-100">
+              <Building2 size={14} className="text-emerald-600" />
             </div>
             <h4 className="text-sm font-semibold text-gray-800">Business Details</h4>
           </div>
@@ -70,8 +70,8 @@ export default function ProfileModal({ isOpen, onClose, onComplete }: ProfileMod
         {/* ---- Contact ---- */}
         <section>
           <div className="flex items-center gap-2 mb-3">
-            <div className="p-1.5 rounded-lg bg-amber-100">
-              <Phone size={14} className="text-amber-600" />
+            <div className="p-1.5 rounded-lg bg-emerald-100">
+              <Phone size={14} className="text-emerald-600" />
             </div>
             <h4 className="text-sm font-semibold text-gray-800">Contact Number</h4>
           </div>
@@ -86,7 +86,7 @@ export default function ProfileModal({ isOpen, onClose, onComplete }: ProfileMod
                 value={form.phone}
                 onChange={(e) => set('phone', e.target.value)}
                 placeholder="(555) 123-4567"
-                className="flex-1 px-3.5 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition-colors placeholder:text-gray-300"
+                className="flex-1 px-3.5 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 transition-colors placeholder:text-gray-300"
               />
             </div>
           </div>
@@ -97,8 +97,8 @@ export default function ProfileModal({ isOpen, onClose, onComplete }: ProfileMod
         {/* ---- Address ---- */}
         <section>
           <div className="flex items-center gap-2 mb-3">
-            <div className="p-1.5 rounded-lg bg-amber-100">
-              <MapPin size={14} className="text-amber-600" />
+            <div className="p-1.5 rounded-lg bg-emerald-100">
+              <MapPin size={14} className="text-emerald-600" />
             </div>
             <h4 className="text-sm font-semibold text-gray-800">Store Address</h4>
           </div>
@@ -148,7 +148,7 @@ export default function ProfileModal({ isOpen, onClose, onComplete }: ProfileMod
         {/* ---- Submit ---- */}
         <button
           onClick={handleSave}
-          className="w-full py-3 bg-amber-500 text-white rounded-xl font-semibold hover:bg-amber-600 transition-colors"
+          className="w-full py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition-colors"
         >
           Save Profile
         </button>

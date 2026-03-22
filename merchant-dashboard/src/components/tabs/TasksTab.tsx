@@ -151,13 +151,13 @@ export default function TasksTab() {
           className={`rounded-2xl p-5 transition-colors duration-500 ${
             allSetupDone
               ? 'bg-emerald-50/60 border border-emerald-200/60'
-              : 'bg-amber-50/60 border border-amber-200/60'
+              : 'bg-emerald-50/40 border border-emerald-200/60'
           }`}
         >
           <div className="flex items-center justify-between mb-4">
             <h3
               className={`text-xs font-bold uppercase tracking-wider ${
-                allSetupDone ? 'text-emerald-700' : 'text-amber-700'
+                allSetupDone ? 'text-emerald-700' : 'text-emerald-700'
               }`}
             >
               {allSetupDone ? '\u2713 Setup Complete' : 'Required Setup'}
@@ -254,9 +254,9 @@ function TaskCard({ task, index, mandatory, onClick, onSkip }: TaskCardProps) {
         done
           ? 'bg-gray-50 border-gray-200 cursor-default'
           : skipped
-            ? 'bg-white border-dashed border-gray-300 cursor-pointer hover:border-amber-300 hover:shadow-sm'
+            ? 'bg-white border-dashed border-gray-300 cursor-pointer hover:border-emerald-300 hover:shadow-sm'
             : mandatory
-              ? 'bg-white border-amber-200/80 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-0.5'
+              ? 'bg-white border-emerald-200/80 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-0.5'
               : 'bg-white border-gray-200 shadow-sm cursor-pointer hover:shadow-md hover:-translate-y-0.5',
       ].join(' ')}
       onClick={done ? undefined : onClick}
@@ -266,13 +266,13 @@ function TaskCard({ task, index, mandatory, onClick, onSkip }: TaskCardProps) {
         <div
           className={[
             'w-10 h-10 rounded-xl flex items-center justify-center',
-            done ? 'bg-gray-100' : mandatory ? 'bg-amber-100' : 'bg-emerald-50',
+            done ? 'bg-gray-100' : mandatory ? 'bg-emerald-100' : 'bg-emerald-50',
           ].join(' ')}
         >
           <Icon
             size={20}
             className={[
-              done ? 'text-gray-400' : mandatory ? 'text-amber-600' : 'text-emerald-600',
+              done ? 'text-gray-400' : mandatory ? 'text-emerald-600' : 'text-emerald-600',
               done ? 'animate-check-pop' : '',
             ].join(' ')}
           />
@@ -283,7 +283,7 @@ function TaskCard({ task, index, mandatory, onClick, onSkip }: TaskCardProps) {
           </span>
         )}
         {skipped && (
-          <span className="px-2 py-0.5 bg-amber-100 text-amber-600 text-[10px] font-bold rounded-full uppercase">
+          <span className="px-2 py-0.5 bg-emerald-100 text-emerald-600 text-[10px] font-bold rounded-full uppercase">
             Skipped
           </span>
         )}
@@ -317,7 +317,7 @@ function TaskCard({ task, index, mandatory, onClick, onSkip }: TaskCardProps) {
               className={[
                 'px-3 py-1 text-[11px] font-semibold rounded-md transition-colors',
                 mandatory
-                  ? 'bg-amber-500 text-white hover:bg-amber-600'
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                   : 'bg-gray-900 text-white hover:bg-gray-800',
               ].join(' ')}
             >

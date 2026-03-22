@@ -77,7 +77,7 @@ export default function TermsModal({ isOpen, onClose, onComplete }: TermsModalPr
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-0.5 w-4 h-4 rounded border-gray-300 text-amber-500 focus:ring-amber-400 accent-amber-500"
+            className="mt-0.5 w-4 h-4 rounded border-gray-300 text-emerald-500 focus:ring-emerald-400 accent-emerald-500"
           />
           <span className="text-sm text-gray-700 leading-snug">
             I have read and agree to the Payment Processing Agreement and understand
@@ -88,7 +88,7 @@ export default function TermsModal({ isOpen, onClose, onComplete }: TermsModalPr
         <button
           onClick={handleAccept}
           disabled={!agreed}
-          className="w-full py-3 bg-amber-500 text-white rounded-xl font-semibold hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="w-full py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           Accept Terms
         </button>

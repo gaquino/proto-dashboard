@@ -47,9 +47,9 @@ export default function BankModal({ isOpen, onClose, onComplete }: BankModalProp
         </div>
 
         {/* Info note */}
-        <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-200/60 rounded-lg px-4 py-3 mb-6">
-          <ShieldCheck size={16} className="text-amber-600 mt-0.5 flex-shrink-0" />
-          <p className="text-xs text-amber-800 leading-relaxed">
+        <div className="flex items-start gap-2.5 bg-emerald-50 border border-emerald-200/60 rounded-lg px-4 py-3 mb-6">
+          <ShieldCheck size={16} className="text-emerald-600 mt-0.5 flex-shrink-0" />
+          <p className="text-xs text-emerald-800 leading-relaxed">
             Two micro-deposits (under $0.10 each) will be sent within 1-2 business days
             to verify ownership. Your daily payouts will be deposited to this account.
           </p>
@@ -57,7 +57,7 @@ export default function BankModal({ isOpen, onClose, onComplete }: BankModalProp
 
         <button
           onClick={onComplete}
-          className="w-full py-3 bg-amber-500 text-white rounded-xl font-semibold hover:bg-amber-600 transition-colors"
+          className="w-full py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition-colors"
         >
           Confirm & Verify
         </button>

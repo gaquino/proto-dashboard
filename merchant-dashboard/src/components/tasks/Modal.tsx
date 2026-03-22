@@ -8,9 +8,10 @@ interface ModalProps {
   children: ReactNode;
   wide?: boolean;
   extraWide?: boolean;
+  overflowHidden?: boolean;
 }
 
-export default function Modal({ isOpen, onClose, title, children, wide, extraWide }: ModalProps) {
+export default function Modal({ isOpen, onClose, title, children, wide, extraWide, overflowHidden }: ModalProps) {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -43,7 +44,7 @@ export default function Modal({ isOpen, onClose, title, children, wide, extraWid
             </button>
           </div>
         )}
-        <div className="flex-1 overflow-y-auto">
+        <div className={`flex-1 ${overflowHidden ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           {children}
         </div>
       </div>
