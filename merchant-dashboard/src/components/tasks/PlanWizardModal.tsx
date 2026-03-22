@@ -183,7 +183,6 @@ interface Props { isOpen: boolean; onClose: () => void; onComplete: () => void }
 export default function PlanWizardModal({ isOpen, onClose, onComplete }: Props) {
   const [currentStep, setCurrentStep] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set(['in-person']));
-  const chatOpen = true;
   const [chatMessages, setChatMessages] = useState<ChatMsg[]>([
     { id: 'welcome', role: 'ai', content: "Hi! I'm here to help you understand your options. Ask me anything about features, pricing, or plan differences while you go through the questions." },
   ]);
