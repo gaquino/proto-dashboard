@@ -18,6 +18,7 @@ import {
   Send,
   Bot,
   Sparkles,
+  MessageCircle,
   Star,
   Percent,
   Wallet,
@@ -183,6 +184,7 @@ interface Props { isOpen: boolean; onClose: () => void; onComplete: () => void }
 export default function PlanWizardModal({ isOpen, onClose, onComplete }: Props) {
   const [currentStep, setCurrentStep] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set(['in-person']));
+  const [mobileChat, setMobileChat] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMsg[]>([
     { id: 'welcome', role: 'ai', content: "Hi! I'm here to help you understand your options. Ask me anything about features, pricing, or plan differences while you go through the questions." },
   ]);
@@ -229,6 +231,7 @@ export default function PlanWizardModal({ isOpen, onClose, onComplete }: Props) 
     setChatMessages([{ id: 'welcome', role: 'ai', content: "Hi! I'm here to help you understand your options. Ask me anything about features, pricing, or plan differences while you go through the questions." }]);
     setRevealing(false);
     setRevealed(false);
+    setMobileChat(false);
   };
 
   const handleComplete = () => { onComplete(); reset(); };
@@ -243,11 +246,19 @@ export default function PlanWizardModal({ isOpen, onClose, onComplete }: Props) 
         {/* ============================================================ */}
         {/*  LEFT: Wizard / Reveal                                        */}
         {/* ============================================================ */}
-        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <div className={`flex-1 flex flex-col min-w-0 overflow-hidden ${mobileChat ? 'hidden lg:flex' : 'flex'}`}>
 
           {/* --- Question steps --- */}
           {isQuestionStep && (
             <div className="flex-1 flex flex-col p-6 overflow-y-auto relative">
+
+              {/* Mobile chat toggle */}
+              <button
+                onClick={() => setMobileChat(true)}
+                className="lg:hidden absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1.5 bg-purple/10 text-purple rounded-full text-xs font-medium hover:bg-purple/20 transition-colors z-10"
+              >
+                <MessageCircle size={13} /> Ask AI
+              </button>
 
               {/* Progress bar */}
               <div className="flex items-center gap-1 mb-7">
@@ -432,10 +443,16 @@ export default function PlanWizardModal({ isOpen, onClose, onComplete }: Props) 
         {/* ============================================================ */}
         {/*  RIGHT: Chat Panel (pure Q&A)                                 */}
         {/* ============================================================ */}
-        <div className="flex flex-col bg-gray-50 w-80 border-l border-gray-200">
-            <div className="flex flex-col h-full w-80">
+        <div className={`flex flex-col bg-gray-50 border-l border-gray-200 ${mobileChat ? 'flex w-full lg:w-80' : 'hidden lg:flex lg:w-80'}`}>
+            <div className="flex flex-col h-full lg:w-80">
               <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 flex-shrink-0">
                 <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setMobileChat(false)}
+                    className="lg:hidden flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 mr-2"
+                  >
+                    <ArrowLeft size={14} />
+                  </button>
                   <div className="p-1.5 bg-purple/10 rounded-lg"><Bot size={14} className="text-purple" /></div>
                   <span className="text-xs font-semibold text-gray-700">Plan Assistant</span>
                 </div>
