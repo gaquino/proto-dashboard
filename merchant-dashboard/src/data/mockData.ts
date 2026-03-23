@@ -3,9 +3,7 @@ import type { KpiMetric, Tab, SalesVelocityPoint, SalesMixItem, TopItem, Cashflo
 export const kpiMetrics: KpiMetric[] = [
   { label: 'Gross Sales', value: '$620.62', change: '+12.3%', changeType: 'positive' },
   { label: 'Net Sales', value: '$600.62', change: '+11.8%', changeType: 'positive' },
-  { label: 'Discounts', value: '$20.00', change: '-5.2%', changeType: 'negative' },
-  { label: 'Refunds', value: '$0.00', changeType: 'neutral' },
-  { label: 'Taxes', value: '$49.65', change: '+8.1%', changeType: 'positive' },
+  { label: 'Total Orders', value: '21', change: '+5', changeType: 'positive' },
   { label: 'Avg Order', value: '$30.03', change: '+3.4%', changeType: 'positive' },
   { label: 'Disputes', value: '3', change: '+2', changeType: 'negative' },
 ];
@@ -83,6 +81,9 @@ export const suggestedQuestions = [
   'Compare revenue by category',
   'What\'s my tax liability this month?',
   'How does delivery vs dine-in compare?',
+  'Show me my discounts breakdown',
+  'What are my refunds today?',
+  'How much tax have I collected?',
 ];
 
 export const mockAiResponses: Record<string, { text: string; chartType?: 'line' | 'bar' | 'pie' | 'donut'; chartTitle?: string; chartData?: Record<string, unknown>[] }> = {

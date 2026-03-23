@@ -1,4 +1,4 @@
-import { X, TrendingUp, TrendingDown, Minus, DollarSign, CreditCard, Tag, RotateCcw, Receipt, ShoppingCart, AlertTriangle } from 'lucide-react';
+import { X, TrendingUp, TrendingDown, Minus, DollarSign, CreditCard, Receipt, ShoppingCart, AlertTriangle } from 'lucide-react';
 import { AreaChart, Area, LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -9,19 +9,15 @@ const COLORS = ['#10B981', '#3B82F6', '#F59E0B', '#8B5CF6', '#EF4444'];
 const iconMap: Record<string, typeof DollarSign> = {
   'Gross Sales': DollarSign,
   'Net Sales': CreditCard,
-  'Discounts': Tag,
-  'Refunds': RotateCcw,
-  'Taxes': Receipt,
-  'Avg Order': ShoppingCart,
+  'Total Orders': ShoppingCart,
+  'Avg Order': Receipt,
   'Disputes': AlertTriangle,
 };
 
 const sparklines: Record<string, number[]> = {
   'Gross Sales': [30, 45, 38, 52, 48, 62, 58, 70, 65, 78, 82, 90],
   'Net Sales': [28, 42, 35, 50, 46, 58, 55, 66, 62, 74, 78, 85],
-  'Discounts': [5, 3, 6, 4, 7, 3, 5, 4, 6, 3, 4, 5],
-  'Refunds': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  'Taxes': [4, 6, 5, 7, 6, 8, 7, 9, 8, 10, 11, 12],
+  'Total Orders': [8, 12, 10, 15, 14, 18, 16, 20, 19, 22, 20, 21],
   'Avg Order': [25, 28, 27, 30, 29, 31, 28, 32, 30, 33, 31, 30],
   'Disputes': [0, 1, 0, 0, 1, 0, 2, 1, 0, 1, 2, 3],
 };

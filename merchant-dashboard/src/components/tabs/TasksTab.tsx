@@ -5,6 +5,7 @@ import {
   Landmark,
   Sparkles,
   FileCheck,
+  CreditCard,
   Users,
   Globe,
   Package,
@@ -16,6 +17,7 @@ import {
 import ProfileModal from '../tasks/ProfileModal';
 import PlanWizardModal from '../tasks/PlanWizardModal';
 import BankModal from '../tasks/BankModal';
+import BillingModal from '../tasks/BillingModal';
 import TermsModal from '../tasks/TermsModal';
 import InventoryModal from '../tasks/InventoryModal';
 
@@ -46,6 +48,7 @@ const initialTasks: Task[] = [
   { id: 'profile', title: 'Complete Your Profile',   description: 'Business name, email, phone, and address',            category: 'setup',  status: 'pending', icon: User,      effort: '3 sections',      actionLabel: 'Set up',    hasModal: true },
   { id: 'bank',    title: 'Verify Bank Account',     description: 'Confirm your account for deposit payouts',            category: 'setup',  status: 'pending', icon: Landmark,  effort: 'Quick verify',    actionLabel: 'Verify',    hasModal: true },
   { id: 'plan',    title: 'Plan Recommendation',     description: 'Pick features, get the right plan instantly',         category: 'setup',  status: 'pending', icon: Sparkles,  effort: 'Select features', actionLabel: 'Choose',    hasModal: true },
+  { id: 'billing', title: 'Authorize Billing',        description: 'Select apps and authorize monthly subscription',    category: 'setup',  status: 'pending', icon: CreditCard, effort: '3 steps',        actionLabel: 'Authorize', hasModal: true },
   { id: 'terms',   title: 'Accept Terms of Service', description: 'Review and accept the processing agreement',         category: 'setup',  status: 'pending', icon: FileCheck, effort: 'Review & accept', actionLabel: 'Review',    hasModal: true },
   // Optional growth
   { id: 'employees', title: 'Add Your Team',           description: 'Set up employee accounts and permissions',          category: 'growth', status: 'pending', icon: Users,      effort: 'Quick action', actionLabel: 'Set up',    hasModal: false },
@@ -66,6 +69,7 @@ export default function TasksTab() {
   const [profileOpen, setProfileOpen]     = useState(false);
   const [bankOpen, setBankOpen]           = useState(false);
   const [planOpen, setPlanOpen]           = useState(false);
+  const [billingOpen, setBillingOpen]     = useState(false);
   const [termsOpen, setTermsOpen]         = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
 
@@ -96,6 +100,7 @@ export default function TasksTab() {
       case 'profile':   return setProfileOpen(true);
       case 'bank':      return setBankOpen(true);
       case 'plan':      return setPlanOpen(true);
+      case 'billing':   return setBillingOpen(true);
       case 'terms':     return setTermsOpen(true);
       case 'inventory': return setInventoryOpen(true);
       default:          return complete(task.id);
@@ -170,7 +175,7 @@ export default function TasksTab() {
               {setupDone} of {setupTotal} completed
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             {setupTasks.map((task, i) => (
               <TaskCard
                 key={task.id}
@@ -218,6 +223,11 @@ export default function TasksTab() {
         isOpen={planOpen}
         onClose={() => setPlanOpen(false)}
         onComplete={() => { complete('plan'); setPlanOpen(false); }}
+      />
+      <BillingModal
+        isOpen={billingOpen}
+        onClose={() => setBillingOpen(false)}
+        onComplete={() => { complete('billing'); setBillingOpen(false); }}
       />
       <TermsModal
         isOpen={termsOpen}

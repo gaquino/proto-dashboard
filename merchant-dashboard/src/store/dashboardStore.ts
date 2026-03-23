@@ -21,7 +21,7 @@ interface DashboardState {
 }
 
 export const useDashboardStore = create<DashboardState>((set) => ({
-  activeTab: 'tasks',
+  activeTab: 'overview',
   setActiveTab: (tab) => set({ activeTab: tab }),
 
   setupComplete: false,
